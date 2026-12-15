@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steam ID Finder</title>
+  <meta name="description" content="Распознавание SteamID64 со скриншота и ссылка на профиль Steam.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+  <main class="container">
+    <header class="header">
+      <div class="badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L3 6.5V11c0 5.25 3.85 10.15 9 11.25 5.15-1.1 9-6 9-11.25V6.5L12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Работает локально в браузере</span>
+      </div>
+      <h1>Steam ID Finder</h1>
+      <p class="subtitle">Вставьте скриншот с <span class="accent">SteamID64</span> — сервис распознает цифры и даст ссылку на профиль.</p>
+    </header>
+
+    <section class="card input-card">
+      <div class="card-top">
+        <h2 class="card-title">Скриншот</h2>
+        <p class="card-hint">Ctrl+V или кнопка ниже</p>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Область для вставки скриншота. Нажмите Ctrl+V или используйте кнопку.">
+        <div id="placeholder" class="placeholder">
+          <div class="placeholder-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 16.5 10.5 13l2.5 2.5 2-2L17.5 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 7.5h3.5M15.75 5.75v3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h6A2.5 2.5 0 0 1 15 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-6A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <p class="placeholder-title">Скриншот ещё не вставлен</p>
+          <p class="placeholder-text">Скопируйте изображение и нажмите <kbd>Ctrl</kbd> + <kbd>V</kbd></p>
+        </div>
+        <img id="preview" class="preview hidden" alt="Вставленный скриншот">
+        <button id="clearBtn" class="clear-btn hidden" type="button" aria-label="Убрать скриншот" title="Убрать скриншот">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button id="pasteBtn" class="btn btn-primary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5H7.5A2.5 2.5 0 0 0 5 7.5v10A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-10A2.5 2.5 0 0 0 16.5 5H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M9 5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v0A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5Z" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          <span>Вставить из буфера</span>
+        </button>
+        <p class="actions-note">Изображение никуда не загружается</p>
+      </div>
+    </section>
+
+    <section class="card status-card" aria-live="polite">
+      <div class="status-row">
+        <div id="statusIcon" class="status-icon status-idle">
+          <svg id="iconIdle" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="m16 16 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <svg id="iconLoading" class="hidden spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-opacity=".25" stroke-width="1.8"/>
+            <path d="M12 4a8 8 0 0 1 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg id="iconSuccess" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/>
+            <path d="m8.5 12 2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg id="iconError" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 7.5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="12" cy="15.5" r="0.8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="status-text-wrap">
+          <p id="statusTitle" class="status-title">Ожидание скриншота</p>
+          <p id="statusDetail" class="status-detail">После вставки начнётся автоматическое распознавание.</p>
+        </div>
+      </div>
+      <div id="progressWrap" class="progress-wrap hidden" aria-hidden="true">
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+        </div>
+        <span id="progressLabel" class="progress-label">0%</span>
+      </div>
+    </section>
+
+    <section id="resultCard" class="card result-card hidden">
+      <div class="card-top">
+        <h2 class="card-title">Результат</h2>
+        <p class="card-hint">SteamID64 найден</p>
+      </div>
+
+      <div class="result-id-block">
+        <span class="result-label">SteamID64</span>
+        <div class="result-id-row">
+          <code id="steamIdValue" class="steam-id"></code>
+          <button id="copyBtn" class="btn btn-ghost" type="button" title="Скопировать ID">
+            <svg id="copyIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 9.5A2.5 2.5 0 0 1 11.5 7h5A2.5 2.5 0 0 1 19 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 9 16.5v-7Z" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M7 15.5H6.5A2.5 2.5 0 0 1 4 13V6.5A2.5 2.5 0 0 1 6.5 4H13a2.5 2.5 0 0 1 2.5 2.5V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <svg id="copiedIcon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="copyBtnText">Копировать</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <a id="profileLink" class="btn btn-primary btn-link" href="#" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 5h5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 5 10 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M19 14v1.5A2.5 2.5 0 0 1 16.5 18h-9A2.5 2.5 0 0 1 5 15.5v-9A2.5 2.5 0 0 1 7.5 4H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>Открыть профиль в Steam</span>
+        </a>
+        <p id="profileUrlText" class="profile-url"></p>
+      </div>
+    </section>
+
+    <details class="notes">
+      <summary>Если ID не распознался</summary>
+      <ul>
+        <li>Обрежьте скриншот так, чтобы цифры SteamID64 были крупнее и занимали большую часть кадра.</li>
+        <li>Убедитесь, что цифры не перекрыты и хорошо читаются.</li>
+        <li>Подойдёт скриншот именно с 17-значным SteamID64 (начинается с <code>7656</code>).</li>
+      </ul>
+    </details>
+
+    <footer class="footer">
+      <p>Распознавание выполняется в вашем браузере с помощью Tesseract.js. Скриншот никуда не отправляется.</p>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
